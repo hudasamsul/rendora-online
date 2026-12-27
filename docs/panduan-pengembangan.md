@@ -6,13 +6,13 @@ Acuan kerja untuk proyek ini. Kalau isinya tidak lagi sesuai kenyataan, ubah dok
 
 | Hal | Isi | Status |
 | --- | --- | --- |
-| Produk | Layanan web untuk membuat video lirik dari template: pilih template, isi lagu, lirik, dan foto, lalu unduh MP4 | Diputuskan |
+| Produk | Layanan web untuk membuat video lirik dari template: pilih template, masukkan foto, bayar lewat QRIS, lalu render setelah disetujui admin | Diputuskan |
 | Stack berjalan | React 19, TypeScript 7, Vite 8, Tailwind CSS 4, Remotion 4.0.551 | Diputuskan |
 | Stack server | Node.js dan Express, PostgreSQL, penyimpanan objek yang cocok dengan S3 | Usulan |
 | Pengguna awal | Kreator konten di Indonesia, sampai 500 pengguna aktif per bulan | **Asumsi** |
 | Tim | Satu pengembang, dibantu asisten AI | **Asumsi** |
 | Metodologi | Kanban dengan siklus mingguan | **Asumsi** |
-| Waktu | MVP 8 minggu | **Asumsi** |
+| Waktu | MVP 9 minggu | **Asumsi** |
 | Kepatuhan | UU PDP, hak cipta lagu dan foto, lisensi Remotion | Diputuskan |
 
 Baris bertanda **Asumsi** perlu dipastikan pemilik produk. Yang paling mengubah isi panduan ini adalah jumlah tim dan jumlah pengguna.
@@ -46,7 +46,7 @@ Prinsip teknis:
 | Remotion | Animasi ditulis dengan React | Render lebih lambat daripada FFmpeg murni, dan ada syarat lisensi |
 
 Ukuran nyata: video 29 detik, 1080x1920, 60 fps butuh sekitar 3 sampai 4 menit di laptop i3-1115G4.
-Satu worker sekelas itu menyelesaikan sekitar 15 video per jam. Ukur ulang di server sebelum menentukan harga dan kuota.
+Satu worker sekelas itu menyelesaikan sekitar 15 video per jam. Ukur ulang di server sebelum menentukan harga per video.
 
 Keputusan besar dicatat di [docs/keputusan](keputusan/).
 
@@ -76,7 +76,7 @@ Tambahan untuk template video:
 - [ ] Dirender sampai menjadi MP4, bukan hanya dilihat di pratinjau
 - [ ] Hasilnya 60 fps dan durasinya sesuai skema
 - [ ] Foto tidak menutupi lirik
-- [ ] Tetap benar tanpa foto, tanpa lagu, dengan lirik paling panjang, dan dengan lirik kosong
+- [ ] Tetap benar tanpa foto, serta dengan foto tegak, mendatar, dan sangat besar
 
 ### Insiden
 
@@ -157,6 +157,7 @@ Saat menambah orang, lepaskan QA lebih dulu, lalu backend.
 | Pembaca lirik hanya jalan di Windows | Teknis | Pasti | Sedang | Tidak masuk MVP. Uji penggantinya di Linux pada fase 2 |
 | Lagu dipakai tanpa izin | Hukum | Tinggi | Tinggi | Pernyataan izin saat mengunggah, berkas tidak dibagikan ke umum, jalur laporan dan penghapusan |
 | Lisensi Remotion tidak sesuai | Hukum | Sedang | Tinggi | Periksa https://remotion.dev/license sebelum menerima pembayaran dan setiap tim bertambah |
+| Pembayaran tercatat ganda, atau lunas tetapi video gagal | Bisnis | Sedang | Tinggi | Ikuti aturan di `docs/keputusan/0003-bayar-per-video.md` dan `0004-qris-dan-persetujuan-admin.md`. Daftar ke penyedia pembayaran sejak minggu 5, karena pemeriksaan usahanya butuh waktu |
 | Berkas unggahan berbahaya | Keamanan | Sedang | Tinggi | Periksa isi dan ukuran, jalankan worker tanpa akses ke rahasia API |
 | Data pribadi bocor | Keamanan | Rendah | Tinggi | Simpan seperlunya, uji bahwa pengguna A tidak bisa membuka milik B, siapkan prosedur pemberitahuan UU PDP |
 | Lingkup melebar | Jadwal | Tinggi | Tinggi | Hanya daftar MVP di bagian 6. Ide baru masuk fase lanjutan |
@@ -165,7 +166,7 @@ Saat menambah orang, lepaskan QA lebih dulu, lalu backend.
 | Gerbang | Yang diperiksa | Penegakan |
 | --- | --- | --- |
 | Sebelum digabung | Tipe, lint, build, versi Remotion, celah paket, berkas terlarang | **Aktif** lewat `npm run check` dan CI |
-| Sebelum digabung | Tes logika | Dipasang bersama logika pertama |
+| Sebelum digabung | Tes logika di `tests/` | **Aktif** lewat `npm test`, bagian dari `npm run check` |
 | Sebelum rilis | Render uji tiap template, uji asap di staging | Dipasang bersama server render |
 | Sebelum rilis | Akses antarpengguna, unggahan berbahaya | Dipasang bersama login |
 | Setelah rilis | Render gagal di bawah 2%, galat API di bawah 1% | Dipasang bersama pemantauan |
@@ -183,20 +184,21 @@ Cabang -> Pull request -> CI (berkas, lint, tipe, build, versi Remotion, audit)
 
 | Minggu | Hasil |
 | --- | --- |
-| 1 | Pemutar Remotion, skema template, template lirik pertama |
-| 2 | Editor: lagu, lirik berwaktu, foto |
+| 1 | Landing page dengan contoh yang bisa dicoba, pemutar Remotion, template lirik pertama |
+| 2 | Halaman draf: slot foto dan pratinjau |
 | 3 | Tiga template siap pakai |
 | 4 | API, unggah berkas, render MP4 di server |
-| 5 | Login, database, proyek tersimpan |
-| 6 | Antrean render, kuota, penghapusan data |
-| 7 | Staging, pemantauan, uji keamanan |
-| 8 | Uji oleh 10 pengguna, perbaikan, rilis |
+| 5 | Login, peran pengguna dan admin, database, dashboard pengguna |
+| 6 | Antrean render, batas render per akun, dashboard admin, penghapusan data |
+| 7 | Pembayaran QRIS, chat verifikasi, persetujuan admin, riwayat pesanan, pengembalian uang |
+| 8 | Staging, pemantauan, uji keamanan dan pembayaran |
+| 9 | Uji gratis oleh 10 pengguna, perbaikan, aktifkan pembayaran, rilis |
 
 | Prioritas | Fitur |
 | --- | --- |
-| MVP wajib | Tiga template lirik, editor dengan pratinjau, unggah lagu dan foto, waktu lirik dari LRC atau ketukan tombol, render dan unduh MP4, akun, hapus data |
+| MVP wajib | Tiga template lirik, draf dengan pratinjau, unggah foto, pembayaran QRIS, chat dan persetujuan admin, render dan unduh MP4, akun, dashboard pengguna, dashboard admin, hapus data |
 | MVP kalau sempat | Salin proyek, pilihan warna |
-| Fase 2 | Pembayaran (Midtrans atau Xendit), lirik otomatis dari lagu, ukuran 4:5 dan 16:9, lebih banyak template |
+| Fase 2 | Lirik otomatis dari lagu, ukuran 4:5 dan 16:9, lebih banyak template |
 | Fase 3 | Render massal, 4K, template buatan kreator, tim |
 
 | Metrik | Target 30 hari setelah rilis |
@@ -206,4 +208,4 @@ Cabang -> Pull request -> CI (berkas, lint, tipe, build, versi Remotion, audit)
 | Render berhasil | 98% |
 | Pengguna yang membuat video kedua dalam 7 hari | 25% |
 
-Target ini tebakan awal. Ganti dengan angka nyata setelah uji 10 pengguna di minggu 8.
+Target ini tebakan awal. Ganti dengan angka nyata setelah uji 10 pengguna di minggu 9.

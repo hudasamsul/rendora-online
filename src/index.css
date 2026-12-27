@@ -1,1 +1,251 @@
 @import "tailwindcss";
+@import "@fontsource/urbanist/500.css";
+@import "@fontsource/urbanist/600.css";
+@import "@fontsource/urbanist/700.css";
+@import "@fontsource/urbanist/900.css";
+
+@theme {
+  --color-cream: #fffdee;
+  --color-sand: #f0f4d0;
+  --color-line: #cfd8b4;
+  --color-stone: #4b5f56;
+  --color-ink: #0c342c;
+  --color-pine: #076653;
+  --color-lime: #e3ef26;
+  --font-sans: "Urbanist", sans-serif;
+  --radius-panel: 1.25rem;
+  --radius-card: 0.75rem;
+  --radius-control: 0.5rem;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 6rem; /* setinggi header yang menempel, ditambah jarak ke panel */
+
+    @variant max-lg {
+      scroll-padding-bottom: 6rem; /* setinggi menu bawah */
+    }
+  }
+
+  body {
+    /* Gradient 3 pilihan pemilik proyek: satu latar untuk semua halaman, dari atas sampai bawah halaman.
+       Isi halaman diletakkan di panel, karena di tengah gradient tidak ada warna teks yang terbaca. */
+    background: linear-gradient(to bottom, var(--color-lime), var(--color-pine) 62%, var(--color-ink)) no-repeat var(--color-ink);
+    @apply min-h-dvh font-sans text-lg leading-relaxed font-medium text-ink antialiased;
+  }
+
+  a[href],
+  button:enabled,
+  label:has(input[type="file"]) {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    /* Dua warna, supaya terlihat di atas latar terang maupun gelap. */
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px white;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+      interpolate-size: allow-keywords; /* supaya tinggi jawaban FAQ bisa dianimasikan */
+    }
+  }
+}
+
+@keyframes rise {
+  from { transform: translateY(75%); }
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(1rem); }
+}
+
+@keyframes back-in {
+  from { transform: scale(1.12); }
+}
+
+@keyframes front-in {
+  from { transform: translateY(6%); }
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+}
+
+@keyframes grow {
+  from { scale: 0 1; }
+  to { scale: 1 1; }
+}
+
+@keyframes fill {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+@keyframes deal {
+  from { opacity: 0; transform: translate(-3rem, -2rem) rotate(-18deg); }
+}
+
+@keyframes open {
+  from { clip-path: inset(0 100% 0 0 round 0.75rem); }
+  to { clip-path: inset(0 0 0 0 round 0.75rem); }
+}
+
+/* Semua gerak halaman ada di sini. Tanpa animasi, isinya langsung tampil lengkap. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-title {
+    animation: rise 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .hero-text {
+    animation: appear 0.6s 0.55s ease-out both;
+  }
+
+  .scene-back {
+    animation: back-in 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .scene-front {
+    animation: front-in 1.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .auth-form {
+    animation: appear 0.4s ease-out both;
+  }
+
+  /* Foto diletakkan satu per satu, garisnya berjalan, lalu videonya terbuka. */
+  .dealt {
+    animation: deal 0.5s calc(var(--i) * 0.18s) cubic-bezier(0.16, 1, 0.3, 1) both paused;
+  }
+
+  .thread {
+    animation: grow 0.4s 0.8s ease-in-out both paused;
+  }
+
+  .opened {
+    animation: open 0.7s 1.15s cubic-bezier(0.65, 0, 0.35, 1) both paused;
+  }
+
+  .photo-to-video[data-shown] :is(.dealt, .thread, .opened) {
+    animation-play-state: running;
+  }
+
+  /* Nama di kaki halaman terisi mengikuti guliran, seperti lirik di video. */
+  @supports (animation-timeline: view()) {
+    .wordmark {
+      -webkit-text-stroke: 1.5px var(--color-lime);
+      color: transparent;
+      background: linear-gradient(to right, var(--color-lime) 50%, transparent 50%) 0 0 / 200% 100%;
+      background-clip: text;
+      animation: fill linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 100%;
+    }
+  }
+
+  .cards > li {
+    animation: appear 0.4s calc(var(--i) * 35ms) ease-out both paused;
+  }
+
+  .cards[data-shown] > li {
+    animation-play-state: running;
+  }
+
+  .step {
+    --wait: 0s;
+
+    @variant lg {
+      --wait: calc(var(--i) * 0.22s);
+    }
+  }
+
+  .step-line {
+    transition: scale 0.6s var(--wait) cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  .step-number {
+    -webkit-text-stroke: 1.5px var(--color-pine);
+    transition: color 0.4s calc(var(--wait) + 0.3s);
+  }
+
+  .step:not([data-shown]) .step-line {
+    scale: 0 1;
+  }
+
+  .step:not([data-shown]) .step-number {
+    color: transparent;
+  }
+
+  .answer::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height 0.3s ease, content-visibility 0.3s allow-discrete;
+  }
+
+  .answer[open]::details-content {
+    height: auto;
+  }
+
+  dialog[open] {
+    animation: appear 0.3s ease-out;
+  }
+
+  dialog[open]::backdrop {
+    animation: fade 0.3s ease-out;
+  }
+}
+
+/* Satu garis tepi kiri dan kanan untuk semua bagian. */
+@utility wrap {
+  @apply mx-auto w-full max-w-[78rem] px-3 sm:px-8;
+}
+
+/* Bar navigasi, sama di semua halaman. Gelap, supaya tetap terpisah dari panel krem yang lewat di bawahnya. */
+@utility bar {
+  @apply flex items-center justify-between gap-3 rounded-panel border border-cream/25 bg-ink py-2 pr-2 pl-4 text-cream sm:pl-6;
+}
+
+@utility bar-brand {
+  @apply inline-flex min-h-11 items-center text-xl font-black tracking-tight hover:text-lime active:text-sand sm:text-2xl;
+}
+
+@utility bar-link {
+  @apply inline-flex min-h-11 items-center rounded-control px-3 font-semibold whitespace-nowrap transition-colors hover:bg-cream/15 active:bg-cream/25 aria-[current]:text-lime aria-[current]:underline aria-[current]:decoration-2 aria-[current]:underline-offset-8 sm:px-4;
+}
+
+/* Satu-satunya permukaan untuk isi halaman di atas gradient. */
+@utility panel {
+  @apply rounded-panel bg-cream px-4 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-16;
+}
+
+/* Panel yang lebih rapat untuk halaman pesanan dan admin, karena isinya beberapa panel berdampingan. */
+@utility panel-tight {
+  @apply rounded-panel bg-cream p-4 sm:p-8;
+}
+
+@utility title {
+  @apply text-4xl leading-none font-black tracking-tight sm:text-5xl;
+}
+
+@utility field {
+  @apply block min-h-11 w-full min-w-0 rounded-control border border-stone bg-white px-4 py-2;
+}
+
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center rounded-control px-6 font-bold transition-colors disabled:border disabled:border-stone disabled:bg-sand disabled:text-stone;
+}
+
+@utility btn-pine {
+  @apply btn bg-pine text-white hover:bg-ink active:bg-stone;
+}
+
+@utility btn-line {
+  @apply btn border border-stone hover:bg-sand active:bg-line;
+}
